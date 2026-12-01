@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Tablaroca | Materiales para Pared</title>
+<style>
+  :root{
+    --primary:#0f766e;
+    --primary-dark:#115e59;
+    --primary-light:#ccfbf1;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --bg:#f1f5f9;
+    --red-exact:#dc2626;
+    --red-bg:#fef2f2;
+    --red-border:#fecaca;
+    --wa-green:#25D366;
+    --wa-green-dark:#1ebe5a;
+    --excel-green:#107C41;
+    --excel-green-dark:#0b5c2e;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    padding:28px 16px 70px;
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background:linear-gradient(180deg,#f8fafc 0%, #eef2f7 100%);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .container{ max-width:920px; margin:0 auto; }
+
+  /* ---------- Encabezado ---------- */
+  .app-header{ text-align:center; margin-bottom:26px; }
+
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--primary-light); color:var(--primary-dark);
+    font-size:.78rem; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; padding:6px 14px; border-radius:999px;
+    margin-bottom:14px;
+  }
+
+  .app-header h1{
+    margin:0 0 8px;
+    font-size:clamp(1.55rem, 4.2vw, 2.15rem);
+    letter-spacing:-.02em;
+  }
+
+  .app-header p{
+    margin:0; color:var(--muted); font-size:.98rem;
+  }
+
+  /* ---------- Tarjetas ---------- */
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 12px 32px -18px rgba(15,23,42,.35);
+  }
+
+  .card-title{
+    display:flex; align-items:center; gap:10px;
+    font-size:.82rem; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted);
+    margin:0 0 18px;
+  }
+
+  .card-title::before{
+    content:""; width:4px; height:16px; border-radius:4px;
+    background:var(--primary);
+  }
+
+  /* ---------- Campos ---------- */
+  .inputs-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  }
+  
+  .inputs-grid-3{
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;
+  }
+
+  .field label{
+    display:block; font-size:.85rem; font-weight:600;
+    color:#475569; margin-bottom:7px;
+  }
+
+  .field input{
+    width:100%;
+    padding:13px 15px;
+    border:1.5px solid #cbd5e1;
+    border-radius:12px;
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--ink);
+    background:#f8fafc;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+
+  .field input:focus{
+    outline:none;
+    background:#fff;
+    border-color:var(--primary);
+    box-shadow:0 0 0 4px rgba(15,118,110,.14);
+  }
+
+  /* ---------- Aberturas ---------- */
+  .abertura{
+    display:grid;
+    grid-template-columns:132px 1fr 1fr auto;
+    gap:14px;
+    align-items:end;
+    padding:14px 16px;
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    background:#f8fafc;
+    margin-bottom:12px;
+  }
+
+  .abertura .field label{ font-size:.72rem; }
+  .abertura .field input{ padding:10px 12px; font-size:.95rem; }
+
+  .abertura select{
+    width:100%;
+    padding:10px 30px 10px 12px;
+    border:1.5px solid #cbd5e1;
+    border-radius:10px;
+    font-size:.95rem;
+    font-weight:600;
+    color:var(--ink);
+    font-family:inherit;
+    background:#fff;
+    cursor:pointer;
+    appearance:none;
+    -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    background-size:12px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+
+  .abertura select:focus{
+    outline:none;
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(15,118,110,.14);
+  }
+
+  .ab-info{
+    grid-column:1 / -1;
+    font-size:.78rem;
+    color:var(--muted);
+    line-height:1.4;
+  }
+
+  .ab-info b{ color:var(--primary-dark); }
+
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    font-size:.85rem;
+    padding:16px;
+    border:1.5px dashed var(--line);
+    border-radius:12px;
+    margin-bottom:12px;
+  }
+
+  .aviso{
+    color:var(--red-exact);
+    background:var(--red-bg);
+    border:1px solid var(--red-border);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:.82rem;
+    margin:12px 0 0;
+  }
+
+  .btn-add{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:1.5px dashed #94a3b8;
+    background:#fff;
+    color:var(--primary-dark);
+    font-weight:700;
+    font-size:.9rem;
+    cursor:pointer;
+    transition:all .15s;
+    margin-top:4px;
+  }
+  .btn-add:hover{
+    border-color:var(--primary);
+    background:var(--primary-light);
+    transform:translateY(-1px);
+  }
+
+  .btn-del{
+    width:40px; height:40px;
+    padding:0;
+    border-radius:10px;
+    border:1.5px solid #cbd5e1;
+    background:#fff;
+    color:#94a3b8;
+    font-size:.95rem;
+    font-weight:700;
+    cursor:pointer;
+    display:grid; place-items:center;
+    transition:all .15s;
+  }
+  .btn-del:hover{
+    border-color:#f87171;
+    color:var(--red-exact);
+    background:var(--red-bg);
+    transform:none;
+  }
+
+  /* ---------- Lista de materiales ---------- */
+  .item{
+    display:grid;
+    grid-template-columns: minmax(0,1.7fr) auto minmax(150px,1fr) minmax(115px,.85fr);
+    gap:16px;
+    align-items:center;
+    padding:18px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .item:first-of-type{ padding-top:0; }
+  .item:last-of-type{ border-bottom:none; padding-bottom:0; }
+
+  .item-name{
+    font-weight:700; font-size:1rem; margin-bottom:3px;
+  }
+  .item-detail{
+    font-size:.8rem; color:var(--muted); line-height:1.4;
+  }
+
+  /* Contenedor de cantidades */
+  .item-qty{ 
+    text-align:center; 
+    min-width:105px; 
+  }
+  .qty-values{
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:5px;
+  }
+  .qty-num{
+    display:block;
+    font-size:1.55rem; font-weight:800; line-height:1;
+    color:var(--primary-dark);
+  }
+  .qty-exact{
+    display:inline-block;
+    font-size:.78rem; font-weight:700;
+    color:var(--red-exact);
+    background:var(--red-bg);
+    padding:2px 6px;
+    border-radius:6px;
+    border:1px solid var(--red-border);
+    line-height:1;
+  }
+  .qty-label{
+    display:block; font-size:.68rem; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .item-price label,
+  .item-sub label{
+    display:block;
+    font-size:.68rem; font-weight:700; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--muted);
+    margin-bottom:6px;
+  }
+
+  .input-money{
+    display:flex; align-items:center;
+    border:1.5px solid #cbd5e1; border-radius:10px;
+    background:#f8fafc; overflow:hidden;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .input-money:focus-within{
+    background:#fff; border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(15,118,110,.14);
+  }
+  .input-money span{
+    padding-left:12px; color:var(--muted); font-weight:700; font-size:.95rem;
+  }
+  .input-money input{
+    width:100%; border:none; background:transparent;
+    padding:11px 12px 11px 5px;
+    font-size:1rem; font-weight:600; color:var(--ink);
+    font-family:inherit;
+  }
+  .input-money input:focus{ outline:none; }
+  .input-money input::-webkit-outer-spin-button,
+  .input-money input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .input-money input[type=number]{ -moz-appearance:textfield; }
+
+  .item-sub{
+    display:flex; flex-direction:column; align-items:flex-end;
+    text-align:right;
+  }
+  .item-sub strong{
+    font-size:1.1rem; font-weight:800; color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ---------- Total ---------- */
+  .total{
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    background:linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color:#fff;
+    border-radius:16px;
+    padding:20px 24px;
+    margin-top:22px;
+    box-shadow:0 16px 32px -18px rgba(15,118,110,.9);
+  }
+  .total span{
+    font-size:.78rem; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; opacity:.85;
+  }
+  .total strong{
+    font-size:clamp(1.5rem, 4vw, 1.95rem); font-weight:800;
+    font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+  }
+
+  /* ---------- Acciones (Botones inferiores) ---------- */
+  .actions{ 
+    display:flex; 
+    flex-wrap:wrap;
+    justify-content:center; 
+    gap:12px; 
+    margin-top:20px; 
+  }
+
+  .btn-action{
+    font-family:inherit;
+    font-size:.9rem; font-weight:700;
+    padding:12px 24px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .15s;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border:none;
+  }
+
+  .btn-limpiar{
+    color:var(--primary-dark);
+    background:#fff;
+    border:1.5px solid #cbd5e1;
+  }
+  .btn-limpiar:hover{
+    border-color:var(--primary);
+    background:var(--primary-light);
+    transform:translateY(-1px);
+  }
+
+  .btn-wa{
+    background:var(--wa-green);
+    color:#fff;
+    box-shadow:0 4px 12px rgba(37, 211, 102, 0.3);
+  }
+  .btn-wa:hover{
+    background:var(--wa-green-dark);
+    transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(37, 211, 102, 0.4);
+  }
+
+  .btn-excel{
+    background:var(--excel-green);
+    color:#fff;
+    box-shadow:0 4px 12px rgba(16, 124, 65, 0.3);
+  }
+  .btn-excel:hover{
+    background:var(--excel-green-dark);
+    transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(16, 124, 65, 0.4);
+  }
+
+  /* ---------- Notas ---------- */
+  .notes{
+    font-size:.8rem; color:var(--muted); line-height:1.65;
+    margin-top:4px;
+  }
+  .notes ul{ margin:8px 0 0; padding-left:20px; }
+  .notes li{ margin-bottom:6px; }
+  .notes strong { color:var(--ink); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:640px){
+    .card{ padding:18px; border-radius:16px; }
+
+    .item{
+      grid-template-columns: 1fr auto;
+      gap:12px 14px;
+      padding:16px 0;
+    }
+    .item-info{ grid-column:1 / -1; }
+
+    .item-price{ grid-column:1 / 2; }
+    .item-sub{
+      grid-column:2 / 3;
+      align-self:end;
+    }
+
+    .total{
+      flex-direction:column; align-items:flex-start; gap:6px;
+      padding:18px 20px;
+    }
+    
+    .btn-action {
+      width:100%;
+      justify-content:center;
+    }
+    
+    .inputs-grid-3{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width:560px){
+    .abertura{ grid-template-columns:1fr 1fr auto; gap:10px; padding:12px; }
+    .abertura .field-tipo{ grid-column:1 / -1; }
+    .btn-del{ width:36px; height:36px; }
+  }
+
+  @media (max-width:420px){
+    .inputs-grid{ grid-template-columns:1fr; }
+    .qty-values { flex-direction: column; gap:4px; align-items:center; }
+    .qty-exact { margin-top:2px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ENCABEZADO -->
+  <header class="app-header">
+    <div class="badge">🧱 Muros de tablaroca</div>
+    <h1>Calculadora de Materiales</h1>
+    <p>Ingresa las medidas de tu pared y sus aberturas</p>
+  </header>
+
+  <!-- MEDIDAS -->
+  <section class="card">
+    <h2 class="card-title">Medidas de la pared</h2>
+    <div class="inputs-grid">
+      <div class="field">
+        <label for="largo">Largo (metros)</label>
+        <input id="largo" type="number" min="0.1" step="0.01" inputmode="decimal" placeholder="Ej. 3.00" value="3">
+      </div>
+      <div class="field">
+        <label for="alto">Alto (metros)</label>
+        <input id="alto" type="number" min="0.1" step="0.01" inputmode="decimal" placeholder="Ej. 2.44" value="2.44">
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN DE ACABADOS -->
+  <section class="card">
+    <h2 class="card-title">Configuración de Acabados</h2>
+    <div class="inputs-grid-3">
+      <div class="field">
+        <label for="rendMasilla">Rendimiento masilla (kg/m²)</label>
+        <input id="rendMasilla" type="number" min="0.1" step="0.1" inputmode="decimal" value="1">
+      </div>
+      <div class="field">
+        <label for="pesoMasilla">Peso del bote/saco (kg)</label>
+        <input id="pesoMasilla" type="number" min="1" step="1" inputmode="numeric" value="25">
+      </div>
+      <div class="field">
+        <label for="largoRollo">Largo del rollo de cinta (m)</label>
+        <input id="largoRollo" type="number" min="1" step="1" inputmode="numeric" value="75">
+      </div>
+    </div>
+  </section>
+
+  <!-- ABERTURAS -->
+  <section class="card">
+    <h2 class="card-title">Aberturas (puertas y ventanas)</h2>
+
+    <div id="listaAberturas"></div>
+
+    <div id="sinAberturas" class="empty">Aún no has agregado aberturas. Toca el botón para añadir una.</div>
+
+    <p id="avisoAberturas" class="aviso" hidden>
+      ⚠ La suma de las aberturas supera el área de la pared. Revisa las medidas.
+    </p>
+
+    <button type="button" id="btnAgregar" class="btn-add">+ Agregar abertura</button>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section class="card">
+    <h2 class="card-title">Materiales necesarios</h2>
+
+    <!-- Pliegos -->
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">Pliegos de tablaroca</div>
+        <div class="item-detail" id="detPliegos">—</div>
+      </div>
+      <div class="item-qty">
+        <div class="qty-values">
+          <span class="qty-num" id="qtyPliegos">0</span>
+          <span class="qty-exact" id="exactPliegos">0.00</span>
+        </div>
+        <span class="qty-label">pliegos</span>
+      </div>
+      <div class="item-price">
+        <label for="precioPliegos">Precio unitario</label>
+        <div class="input-money">
+          <span>$</span>
+          <input id="precioPliegos" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+      </div>
+      <div class="item-sub">
+        <label>Subtotal</label>
+        <strong id="subPliegos">$0.00</strong>
+      </div>
+    </div>
+
+    <!-- Postes -->
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">Postes (perfil metálico)</div>
+        <div class="item-detail" id="detPostes">—</div>
+      </div>
+      <div class="item-qty">
+        <div class="qty-values">
+          <span class="qty-num" id="qtyPostes">0</span>
+          <span class="qty-exact" id="exactPostes">0.00</span>
+        </div>
+        <span class="qty-label">postes</span>
+      </div>
+      <div class="item-price">
+        <label for="precioPostes">Precio unitario</label>
+        <div class="input-money">
+          <span>$</span>
+          <input id="precioPostes" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+      </div>
+      <div class="item-sub">
+        <label>Subtotal</label>
+        <strong id="subPostes">$0.00</strong>
+      </div>
+    </div>
+
+    <!-- Canales -->
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">Canales de amarre</div>
+        <div class="item-detail" id="detCanales">—</div>
+      </div>
+      <div class="item-qty">
+        <div class="qty-values">
+          <span class="qty-num" id="qtyCanales">0</span>
+          <span class="qty-exact" id="exactCanales">0.00</span>
+        </div>
+        <span class="qty-label">canales</span>
+      </div>
+      <div class="item-price">
+        <label for="precioCanales">Precio unitario</label>
+        <div class="input-money">
+          <span>$</span>
+          <input id="precioCanales" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+      </div>
+      <div class="item-sub">
+        <label>Subtotal</label>
+        <strong id="subCanales">$0.00</strong>
+      </div>
+    </div>
+
+    <!-- Esquinero -->
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">Esquinero de plástico</div>
+        <div class="item-detail" id="detEsquinero">—</div>
+      </div>
+      <div class="item-qty">
+        <div class="qty-values">
+          <span class="qty-num" id="qtyEsquinero">0</span>
+          <span class="qty-exact" id="exactEsquinero">0.00</span>
+        </div>
+        <span class="qty-label">piezas</span>
+      </div>
+      <div class="item-price">
+        <label for="precioEsquinero">Precio unitario</label>
+        <div class="input-money">
+          <span>$</span>
+          <input id="precioEsquinero" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+      </div>
+      <div class="item-sub">
+        <label>Subtotal</label>
+        <strong id="subEsquinero">$0.00</strong>
+      </div>
+    </div>
+
+    <!-- Tornillos -->
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">Tornillos</div>
+        <div class="item-detail" id="detTornillos">—</div>
+      </div>
+      <div class="item-qty">
+        <div class="qty-values">
+          <span class="qty-num" id="qtyTornillos">0</span>
+          <span class="qty-exact" id="exactTornillos">0.00</span>
+        </div>
+        <span class="qty-label">piezas</span>
+      </div>
+      <div class="item-price">
+        <label for="precioTornillos">Precio unitario</label>
+        <div class="input-money">
+          <span>$</span>
+          <input id="precioTornillos" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+      </div>
+      <div class="item-sub">
+        <label>Subtotal</label>
+        <strong id="subTornillos">$0.00</strong>
+      </div>
+    </div>
+
+    <!-- Cinta -->
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">Cinta para juntas</div>
+        <div class="item-detail" id="detCinta">—</div>
+      </div>
+      <div class="item-qty">
+        <div class="qty-values">
+          <span class="qty-num" id="qtyCinta">0</span>
+          <span class="qty-exact" id="exactCinta">0.00</span>
+        </div>
+        <span class="qty-label">rollos</span>
+      </div>
+      <div class="item-price">
+        <label for="precioCinta">Precio unitario</label>
+        <div class="input-money">
+          <span>$</span>
+          <input id="precioCinta" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+      </div>
+      <div class="item-sub">
+        <label>Subtotal</label>
+        <strong id="subCinta">$0.00</strong>
+      </div>
+    </div>
+
+    <!-- Masilla -->
+    <div class="item">
+      <div class="item-info">
+        <div class="item-name">Masilla / Pasta</div>
+        <div class="item-detail" id="detMasilla">—</div>
+      </div>
+      <div class="item-qty">
+        <div class="qty-values">
+          <span class="qty-num" id="qtyMasilla">0</span>
+          <span class="qty-exact" id="exactMasilla">0.00</span>
+        </div>
+        <span class="qty-label">botes</span>
+      </div>
+      <div class="item-price">
+        <label for="precioMasilla">Precio unitario</label>
+        <div class="input-money">
+          <span>$</span>
+          <input id="precioMasilla" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+      </div>
+      <div class="item-sub">
+        <label>Subtotal</label>
+        <strong id="subMasilla">$0.00</strong>
+      </div>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="total">
+      <span>Total estimado</span>
+      <strong id="total">$0.00</strong>
+    </div>
+  </section>
+
+  <!-- BOTONES DE ACCIÓN -->
+  <div class="actions">
+    <button type="button" id="btnLimpiar" class="btn-action btn-limpiar">🧹 Limpiar precios</button>
+    <button type="button" id="btnExcel" class="btn-action btn-excel">📊 Descargar en Excel</button>
+    <button type="button" id="btnWhatsApp" class="btn-action btn-wa">📱 Enviar por WhatsApp</button>
+  </div>
+
+  <!-- NOTAS -->
+  <section class="card" style="margin-top:18px;">
+    <h2 class="card-title">Cómo se calcula</h2>
+    <div class="notes">
+      <ul>
+        <li><strong>Verde (a comprar):</strong> Es la cantidad de material redondeada hacia arriba, ya que las piezas se venden enteras.</li>
+        <li><strong>Rojo (cálculo exacto):</strong> Es la necesidad matemática real de la estructura antes de redondear. Útil para dimensionar con precisión.</li>
+        <li><strong>Pliegos:</strong> área neta de la pared (largo × alto − aberturas) × 2 caras, más las <strong>tirillas de 8.5 cm</strong> que rodean cada abertura. Todo se divide entre 2.9768 m².</li>
+        <li><strong>Tornillos:</strong> se calculan <strong>11 tornillos por cada m²</strong> de tablaroca total calculada (incluyendo tirillas).</li>
+        <li><strong>Masilla:</strong> se calcula multiplicando los m² totales de tablaroca por el rendimiento indicado (por defecto 1 kg/m²). Luego se divide entre el peso del bote/saco configurado.</li>
+        <li><strong>Cinta:</strong> Se suman los metros lineales de juntas verticales y horizontales, las esquinas, el techo y el contorno de las aberturas. Se multiplica por 2 (ambas caras) y se suma un 10% de desperdicio. Finalmente se divide entre el largo del rollo.</li>
+        <li><strong>Contorno por abertura:</strong> en <strong>ventanas</strong> se toma el perímetro completo; en <strong>puertas</strong> se omite el tramo inferior (va al piso).</li>
+        <li><strong>Postes:</strong> uno cada 40 cm a lo largo, más uno de cierre. Si el alto supera 3 m se suman tramos.</li>
+        <li><strong>Canales:</strong> uno arriba y uno abajo (2 × largo) entre el largo del perfil de 3 m.</li>
+        <li><strong>Esquinero de plástico:</strong> contorno de cada abertura × 2 (por dentro y por fuera) entre 3 m por pieza.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Constantes técnicas ---------- */
+  const PLIEGO_ANCHO   = 1.22;    // m
+  const PLIEGO_ALTO    = 2.44;    // m
+  const AREA_PLIEGO    = PLIEGO_ANCHO * PLIEGO_ALTO; // 2.9768 m²
+  const LARGO_PERFIL   = 3;       // m (postes, canales y esquinero)
+  const SEPARACION     = 0.40;    // m entre postes
+  const ANCHO_PARED    = 0.085;   // m de espesor (tirilla de 8.5 cm)
+  const TORNILLOS_M2   = 11;      // tornillos por m² de tablaroca
+  const DESPERDICIO_CINTA = 0.10; // 10%
+
+  /* ---------- Utilidades ---------- */
+  const $ = (id) => document.getElementById(id);
+
+  // Redondeo hacia arriba evitando errores de punto flotante
+  const ceilCount = (n) => (n > 1e-9 ? Math.ceil(n - 1e-9) : 0);
+
+  const fmt = new Intl.NumberFormat("es-MX", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const money = (n) => "$" + fmt.format(n);
+
+  const MATERIALES = ["Pliegos", "Postes", "Canales", "Esquinero", "Tornillos", "Cinta", "Masilla"];
+  const cantidades = { Pliegos: 0, Postes: 0, Canales: 0, Esquinero: 0, Tornillos: 0, Cinta: 0, Masilla: 0 };
+  const nombres = {
+    Pliegos: "Pliegos de tablaroca",
+    Postes: "Postes (perfil metálico)",
+    Canales: "Canales de amarre",
+    Esquinero: "Esquinero de plástico",
+    Tornillos: "Tornillos",
+    Cinta: "Cinta para juntas",
+    Masilla: "Masilla / Pasta"
+  };
+  const unidades = {
+    Pliegos: "pliegos",
+    Postes: "postes",
+    Canales: "canales",
+    Esquinero: "piezas",
+    Tornillos: "piezas",
+    Cinta: "rollos",
+    Masilla: "botes"
+  };
+
+  const listaAberturas = $("listaAberturas");
+
+  /* ---------- Contorno según tipo de abertura ---------- */
+  function perimetroContorno(tipo, ancho, alto) {
+    return tipo === "puerta" ? (ancho + 2 * alto) : (2 * (ancho + alto));
+  }
+
+  /* ---------- Lectura de aberturas ---------- */
+  function leerAberturas() {
+    const arr = [];
+
+    listaAberturas.querySelectorAll(".abertura").forEach(function (fila) {
+      const a = parseFloat(fila.querySelector(".ab-ancho").value);
+      const h = parseFloat(fila.querySelector(".ab-alto").value);
+      const tipo = fila.querySelector(".ab-tipo").value;
+
+      if (isFinite(a) && isFinite(h) && a > 0 && h > 0) {
+        arr.push({
+          ancho: a,
+          alto: h,
+          tipo: tipo,
+          area: a * h,
+          contorno: perimetroContorno(tipo, a, h)
+        });
+      }
+    });
+
+    return arr;
+  }
+
+  /* ---------- Cálculo de cantidades ---------- */
+  function calcular() {
+    const largo = parseFloat($("largo").value);
+    const alto  = parseFloat($("alto").value);
+    const medidasValidas = isFinite(largo) && isFinite(alto) && largo > 0 && alto > 0;
+
+    const aberturas = leerAberturas();
+
+    let areaAberturas = 0;
+    let contornoAberturas = 0;
+
+    aberturas.forEach(function (ab) {
+      areaAberturas += ab.area;
+      contornoAberturas += ab.contorno;
+    });
+
+    /* ---- Sin medidas válidas ---- */
+    if (!medidasValidas) {
+      MATERIALES.forEach(function (k) {
+        cantidades[k] = 0;
+        $("qty" + k).textContent = "0";
+        $("exact" + k).textContent = "0.00";
+        $("det" + k).textContent = "—";
+      });
+      $("avisoAberturas").hidden = true;
+      actualizarTotales();
+      return;
+    }
+
+    /* ---- Configuración de Acabados ---- */
+    const rendMasilla = parseFloat($("rendMasilla").value) || 1;
+    const pesoMasilla = parseFloat($("pesoMasilla").value) || 25;
+    const largoRollo = parseFloat($("largoRollo").value) || 75;
+
+    /* ---- Áreas y Longitudes Exactas ---- */
+    const areaPared     = largo * alto;
+    const areaNeta      = Math.max(0, areaPared - areaAberturas);
+    const areaTirillas  = contornoAberturas * ANCHO_PARED;
+    const areaTablaroca = areaNeta * 2 + areaTirillas;
+    
+    const longitudEsquinero = contornoAberturas * 2; // dentro y fuera
+
+    /* ---- Cálculos EXACTOS (Matemáticos) ---- */
+    const exactPliegos   = areaTablaroca / AREA_PLIEGO;
+    const exactPostes    = (largo / SEPARACION + 1) * (alto / LARGO_PERFIL);
+    const exactCanales   = (largo * 2) / LARGO_PERFIL;
+    const exactEsquinero = longitudEsquinero / LARGO_PERFIL;
+    const exactTornillos = areaTablaroca * TORNILLOS_M2;
+    
+    // Masilla: kg totales / peso del bote
+    const kgMasillaTotal = areaTablaroca * rendMasilla;
+    const exactMasilla = kgMasillaTotal / pesoMasilla;
+
+    // Cinta: Juntas + Esquinas + Aberturas + 10% * 2 caras
+    const juntasLong = Math.max(0, Math.ceil(alto / PLIEGO_ALTO) - 1) * largo;
+    const juntasTrans = Math.max(0, Math.ceil(largo / PLIEGO_ANCHO) - 1) * alto;
+    const esquinasYtecho = largo + (2 * alto);
+    
+    const metrosCintaUnaCara = juntasLong + juntasTrans + esquinasYtecho + contornoAberturas;
+    const metrosCintaTotal = metrosCintaUnaCara * 2 * (1 + DESPERDICIO_CINTA);
+    const exactCinta = metrosCintaTotal / largoRollo;
+
+    /* ---- Cálculos REDONDEADOS (A comprar) ---- */
+    const pliegos = ceilCount(exactPliegos);
+    
+    const numPostes = ceilCount(largo / SEPARACION) + 1;
+    const tramos    = ceilCount(alto / LARGO_PERFIL);
+    const postes    = numPostes * tramos;
+    
+    const canales   = ceilCount(exactCanales);
+    const esquineros = ceilCount(exactEsquinero);
+    const tornillos = ceilCount(exactTornillos);
+    const cinta     = ceilCount(exactCinta);
+    const masilla   = ceilCount(exactMasilla);
+
+    /* ---- Guardar y pintar ---- */
+    cantidades.Pliegos   = pliegos;
+    cantidades.Postes    = postes;
+    cantidades.Canales   = canales;
+    cantidades.Esquinero = esquineros;
+    cantidades.Tornillos = tornillos;
+    cantidades.Cinta     = cinta;
+    cantidades.Masilla   = masilla;
+
+    // Números para comprar (Verde)
+    $("qtyPliegos").textContent   = pliegos;
+    $("qtyPostes").textContent    = postes;
+    $("qtyCanales").textContent   = canales;
+    $("qtyEsquinero").textContent = esquineros;
+    $("qtyTornillos").textContent = tornillos;
+    $("qtyCinta").textContent     = cinta;
+    $("qtyMasilla").textContent   = masilla;
+
+    // Números exactos (Rojo)
+    $("exactPliegos").textContent   = fmt.format(exactPliegos);
+    $("exactPostes").textContent    = fmt.format(exactPostes);
+    $("exactCanales").textContent   = fmt.format(exactCanales);
+    $("exactEsquinero").textContent = fmt.format(exactEsquinero);
+    $("exactTornillos").textContent = fmt.format(exactTornillos);
+    $("exactCinta").textContent     = fmt.format(exactCinta);
+    $("exactMasilla").textContent   = fmt.format(exactMasilla);
+
+    /* ---- Detalles ---- */
+    if (aberturas.length > 0) {
+      $("detPliegos").textContent =
+        fmt.format(areaNeta) + " m² netos × 2 caras + " +
+        fmt.format(areaTirillas) + " m² de tirillas (8.5 cm) = " +
+        fmt.format(areaTablaroca) + " m² totales";
+    } else {
+      $("detPliegos").textContent = fmt.format(areaTablaroca) + " m² en total (2 lados)";
+    }
+
+    $("detPostes").textContent = numPostes + " postes × " + tramos +
+      (tramos === 1 ? " tramo de 3 m" : " tramos de 3 m");
+
+    $("detCanales").textContent = fmt.format(largo * 2) + " m lineales (arriba + abajo)";
+
+    if (aberturas.length > 0) {
+      const hayPuerta = aberturas.some(function (ab) { return ab.tipo === "puerta"; });
+      $("detEsquinero").textContent =
+        fmt.format(longitudEsquinero) + " m de contorno (dentro y fuera) · " +
+        aberturas.length + (aberturas.length === 1 ? " abertura" : " aberturas") +
+        (hayPuerta ? " · puertas sin tramo inferior" : "");
+    } else {
+      $("detEsquinero").textContent = "Sin aberturas";
+    }
+
+    $("detTornillos").textContent = fmt.format(areaTablaroca) + " m² × " + TORNILLOS_M2 + " tornillos/m²";
+    
+    $("detCinta").textContent = fmt.format(metrosCintaTotal) + " m lineales (incluye 10% desperdicio)";
+    
+    $("detMasilla").textContent = fmt.format(kgMasillaTotal) + " kg necesarios (rinde " + rendMasilla + " kg/m²)";
+
+    /* ---- Aviso ---- */
+    $("avisoAberturas").hidden = !(areaAberturas >= areaPared - 1e-9 && areaAberturas > 0);
+
+    actualizarTotales();
+  }
+
+  /* ---------- Cálculo de precios ---------- */
+  function actualizarTotales() {
+    let total = 0;
+
+    MATERIALES.forEach(function (key) {
+      const precio = parseFloat($("precio" + key).value) || 0;
+      const subtotal = cantidades[key] * precio;
+      total += subtotal;
+      $("sub" + key).textContent = money(subtotal);
+    });
+
+    $("total").textContent = money(total);
+  }
+
+  /* ---------- Info por fila de abertura ---------- */
+  function actualizarInfoAberturas() {
+    const filas = listaAberturas.querySelectorAll(".abertura");
+
+    $("sinAberturas").hidden = filas.length > 0;
+
+    filas.forEach(function (fila, i) {
+      const a = parseFloat(fila.querySelector(".ab-ancho").value);
+      const h = parseFloat(fila.querySelector(".ab-alto").value);
+      const tipo = fila.querySelector(".ab-tipo").value;
+      const info = fila.querySelector(".ab-info");
+
+      if (isFinite(a) && isFinite(h) && a > 0 && h > 0) {
+        const etiqueta = tipo === "puerta" ? "Puerta" : "Ventana";
+        const contorno = perimetroContorno(tipo, a, h);
+        const nota = tipo === "puerta"
+          ? " · contorno sin tramo inferior (piso)"
+          : " · perímetro completo";
+
+        info.innerHTML =
+          etiqueta + " " + (i + 1) +
+          " · Área: <b>" + fmt.format(a * h) + " m²</b>" +
+          " · Contorno: <b>" + fmt.format(contorno) + " m</b>" +
+          nota;
+      } else {
+        info.textContent = "Abertura " + (i + 1) + " · Ingresa ancho y alto";
+      }
+    });
+  }
+
+  /* ---------- Agregar abertura ---------- */
+  function agregarAbertura() {
+    const fila = document.createElement("div");
+    fila.className = "abertura";
+
+    fila.innerHTML =
+      '<div class="field field-tipo">' +
+        '<label>Tipo</label>' +
+        '<select class="ab-tipo">' +
+          '<option value="puerta">Puerta</option>' +
+          '<option value="ventana">Ventana</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label>Ancho (m)</label>' +
+        '<input type="number" class="ab-ancho" min="0.1" step="0.01" inputmode="decimal" placeholder="Ej. 0.90">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label>Alto (m)</label>' +
+        '<input type="number" class="ab-alto" min="0.1" step="0.01" inputmode="decimal" placeholder="Ej. 2.10">' +
+      '</div>' +
+      '<button type="button" class="btn-del" aria-label="Eliminar abertura">✕</button>' +
+      '<div class="ab-info"></div>';
+
+    listaAberturas.appendChild(fila);
+    actualizarInfoAberturas();
+    calcular();
+
+    fila.querySelector(".ab-ancho").focus();
+  }
+
+  /* ---------- Exportar a WhatsApp ---------- */
+  function enviarWhatsApp() {
+    const largo = $("largo").value || "0";
+    const alto = $("alto").value || "0";
+    
+    let texto = "*COTIZACIÓN DE TABLAROCA*\n";
+    texto += "📏 Medidas de la pared: " + largo + " m × " + alto + " m\n\n";
+    
+    texto += "*MATERIALES:*\n";
+    let total = 0;
+
+    MATERIALES.forEach(function (key) {
+      const precio = parseFloat($("precio" + key).value) || 0;
+      const cantidad = cantidades[key];
+      const subtotal = cantidad * precio;
+      total += subtotal;
+
+      if (cantidad > 0) {
+        texto += "▪️ *" + nombres[key] + "*\n";
+        texto += "   Cant: " + cantidad + " " + unidades[key] + " | P.U: " + money(precio) + " | Sub: " + money(subtotal) + "\n";
+      }
+    });
+
+    texto += "\n*TOTAL ESTIMADO:* " + money(total) + "\n\n";
+    texto += "_Nota: Los cálculos pueden variar según cortes y desperdicios en obra._";
+
+    const url = "https://wa.me/?text=" + encodeURIComponent(texto);
+    window.open(url, '_blank');
+  }
+
+  /* ---------- Descargar en Excel ---------- */
+  function descargarExcel() {
+    const largo = $("largo").value || "0";
+    const alto = $("alto").value || "0";
+    let totalGeneral = 0;
+
+    let html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; }
+          th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: center; }
+          th { background-color: #0f766e; color: white; font-weight: bold; }
+          .text-left { text-align: left; }
+          .bg-gray { background-color: #f8fafc; }
+          .text-right { text-align: right; }
+          .bold { font-weight: bold; }
+        </style>
+      </head>
+      <body>
+        <h2>Cotización de Tablaroca</h2>
+        <p><b>Medidas de la pared:</b> ${largo} m × ${alto} m</p>
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">Material</th>
+              <th>Unidad</th>
+              <th>Calc. Exacto</th>
+              <th>Cant. a Comprar</th>
+              <th>Precio Unitario</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    MATERIALES.forEach(function (key) {
+      const precio = parseFloat($("precio" + key).value) || 0;
+      const cantidad = cantidades[key];
+      const exacto = $("exact" + key).textContent;
+      const subtotal = cantidad * precio;
+      totalGeneral += subtotal;
+
+      html += `
+        <tr>
+          <td class="text-left bold">${nombres[key]}</td>
+          <td>${unidades[key]}</td>
+          <td class="text-right">${exacto}</td>
+          <td class="bold">${cantidad}</td>
+          <td class="text-right">${money(precio)}</td>
+          <td class="text-right">${money(subtotal)}</td>
+        </tr>
+      `;
+    });
+
+    html += `
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5" class="text-right bold bg-gray" style="font-size: 14px;">TOTAL ESTIMADO</td>
+              <td class="text-right bold bg-gray" style="font-size: 14px;">${money(totalGeneral)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Cotizacion_Tablaroca.xls';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  /* ---------- Eventos ---------- */
+  function init() {
+    ["largo", "alto", "rendMasilla", "pesoMasilla", "largoRollo"].forEach(function (id) {
+      $(id).addEventListener("input", calcular);
+    });
+
+    MATERIALES.forEach(function (key) {
+      $("precio" + key).addEventListener("input", actualizarTotales);
+    });
+
+    listaAberturas.addEventListener("input", function () {
+      actualizarInfoAberturas();
+      calcular();
+    });
+
+    listaAberturas.addEventListener("change", function () {
+      actualizarInfoAberturas();
+      calcular();
+    });
+
+    listaAberturas.addEventListener("click", function (e) {
+      const btn = e.target.closest(".btn-del");
+      if (!btn) return;
+      btn.closest(".abertura").remove();
+      actualizarInfoAberturas();
+      calcular();
+    });
+
+    $("btnAgregar").addEventListener("click", agregarAbertura);
+
+    $("btnLimpiar").addEventListener("click", function () {
+      MATERIALES.forEach(function (key) {
+        $("precio" + key).value = "";
+      });
+      actualizarTotales();
+    });
+
+    $("btnWhatsApp").addEventListener("click", enviarWhatsApp);
+    $("btnExcel").addEventListener("click", descargarExcel);
+
+    actualizarInfoAberturas();
+    calcular();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+
+</body>
+</html>
