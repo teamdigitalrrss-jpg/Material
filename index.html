@@ -248,9 +248,10 @@
   }
   .qty-values{
     display:flex;
-    align-items:baseline;
+    align-items:center;
     justify-content:center;
-    gap:8px;
+    flex-wrap:wrap;
+    gap:6px;
     margin-bottom:5px;
   }
   .qty-num{
@@ -260,10 +261,10 @@
   }
   .qty-exact{
     display:inline-block;
-    font-size:.78rem; font-weight:700;
+    font-size:.8rem; font-weight:700;
     color:var(--red-exact);
     background:var(--red-bg);
-    padding:2px 6px;
+    padding:3px 7px;
     border-radius:6px;
     border:1px solid var(--red-border);
     line-height:1;
@@ -426,6 +427,14 @@
     }
     
     .inputs-grid-3{ grid-template-columns:1fr; }
+    
+    /* Ajuste móvil para que no se vea apretado */
+    .qty-values {
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+    .qty-num { font-size: 1.4rem; }
+    .qty-exact { font-size: .72rem; padding:2px 4px; }
   }
 
   @media (max-width:560px){
@@ -436,8 +445,6 @@
 
   @media (max-width:420px){
     .inputs-grid{ grid-template-columns:1fr; }
-    .qty-values { flex-direction: column; gap:4px; align-items:center; }
-    .qty-exact { margin-top:2px; }
   }
 </style>
 </head>
@@ -711,10 +718,9 @@
         <li><strong>Pliegos:</strong> área neta de la pared (largo × alto − aberturas) × 2 caras, más las <strong>tirillas de 8.5 cm</strong> que rodean cada abertura. Todo se divide entre 2.9768 m².</li>
         <li><strong>Tornillos:</strong> se calculan <strong>11 tornillos por cada m²</strong> de tablaroca total calculada (incluyendo tirillas).</li>
         <li><strong>Masilla:</strong> se calcula multiplicando los m² totales de tablaroca por el rendimiento indicado (por defecto 1 kg/m²). Luego se divide entre el peso del bote/saco configurado.</li>
-        <li><strong>Cinta:</strong> Se suman los metros lineales de juntas verticales y horizontales, las esquinas, el techo y el contorno de las aberturas. Se multiplica por 2 (ambas caras) y se suma un 10% de desperdicio. Finalmente se divide entre el largo del rollo.</li>
-        <li><strong>Contorno por abertura:</strong> en <strong>ventanas</strong> se toma el perímetro completo; en <strong>puertas</strong> se omite el tramo inferior (va al piso).</li>
-        <li><strong>Postes:</strong> uno cada 40 cm a lo largo, más uno de cierre. Si el alto supera 3 m se suman tramos.</li>
-        <li><strong>Canales:</strong> uno arriba y uno abajo (2 × largo) entre el largo del perfil de 3 m.</li>
+        <li><strong>Cinta:</strong> Se suman los metros lineales de juntas verticales, horizontales, esquinas, techo y contorno de aberturas. Se multiplica por 2 caras y se suma un 10% de desperdicio. Finalmente se divide entre el largo del rollo.</li>
+        <li><strong>Postes:</strong> uno cada 40 cm. Ahora se <strong>resta el ancho total de las aberturas</strong> del largo de la pared antes de calcular los postes verticales.</li>
+        <li><strong>Canales:</strong> uno arriba y uno abajo de la pared base. En <strong>ventanas</strong> se suma el canal de marco superior e inferior; en <strong>puertas</strong> solo se suma el canal superior.</li>
         <li><strong>Esquinero de plástico:</strong> contorno de cada abertura × 2 (por dentro y por fuera) entre 3 m por pieza.</li>
       </ul>
     </div>
@@ -809,10 +815,20 @@
 
     let areaAberturas = 0;
     let contornoAberturas = 0;
+    let sumAnchoAberturas = 0;
+    let sumAnchoVentanas = 0;
+    let sumAnchoPuertas = 0;
 
     aberturas.forEach(function (ab) {
       areaAberturas += ab.area;
       contornoAberturas += ab.contorno;
+      sumAnchoAberturas += ab.ancho;
+      
+      if (ab.tipo === "ventana") {
+        sumAnchoVentanas += ab.ancho;
+      } else {
+        sumAnchoPuertas += ab.ancho;
+      }
     });
 
     /* ---- Sin medidas válidas ---- */
@@ -843,8 +859,15 @@
 
     /* ---- Cálculos EXACTOS (Matemáticos) ---- */
     const exactPliegos   = areaTablaroca / AREA_PLIEGO;
-    const exactPostes    = (largo / SEPARACION + 1) * (alto / LARGO_PERFIL);
-    const exactCanales   = (largo * 2) / LARGO_PERFIL;
+    
+    // Postes: se resta el ancho de las aberturas al largo de la pared
+    const largoEfectivoPostes = Math.max(0, largo - sumAnchoAberturas);
+    const exactPostes    = (largoEfectivoPostes / SEPARACION + 1) * (alto / LARGO_PERFIL);
+    
+    // Canales: Pared base (largo * 2) + Ventanas (ancho * 2) + Puertas (ancho * 1)
+    const longitudTotalCanales = (largo * 2) + (sumAnchoVentanas * 2) + (sumAnchoPuertas * 1);
+    const exactCanales   = longitudTotalCanales / LARGO_PERFIL;
+    
     const exactEsquinero = longitudEsquinero / LARGO_PERFIL;
     const exactTornillos = areaTablaroca * TORNILLOS_M2;
     
@@ -863,16 +886,12 @@
 
     /* ---- Cálculos REDONDEADOS (A comprar) ---- */
     const pliegos = ceilCount(exactPliegos);
-    
-    const numPostes = ceilCount(largo / SEPARACION) + 1;
-    const tramos    = ceilCount(alto / LARGO_PERFIL);
-    const postes    = numPostes * tramos;
-    
-    const canales   = ceilCount(exactCanales);
+    const postes = ceilCount(exactPostes);
+    const canales = ceilCount(exactCanales);
     const esquineros = ceilCount(exactEsquinero);
     const tornillos = ceilCount(exactTornillos);
-    const cinta     = ceilCount(exactCinta);
-    const masilla   = ceilCount(exactMasilla);
+    const cinta = ceilCount(exactCinta);
+    const masilla = ceilCount(exactMasilla);
 
     /* ---- Guardar y pintar ---- */
     cantidades.Pliegos   = pliegos;
@@ -911,10 +930,13 @@
       $("detPliegos").textContent = fmt.format(areaTablaroca) + " m² en total (2 lados)";
     }
 
-    $("detPostes").textContent = numPostes + " postes × " + tramos +
-      (tramos === 1 ? " tramo de 3 m" : " tramos de 3 m");
+    if (aberturas.length > 0) {
+      $("detPostes").textContent = fmt.format(largoEfectivoPostes) + " m lineales libres (se descontaron aberturas)";
+    } else {
+      $("detPostes").textContent = fmt.format(largo) + " m lineales de pared";
+    }
 
-    $("detCanales").textContent = fmt.format(largo * 2) + " m lineales (arriba + abajo)";
+    $("detCanales").textContent = fmt.format(longitudTotalCanales) + " m lineales (pared + marcos de aberturas)";
 
     if (aberturas.length > 0) {
       const hayPuerta = aberturas.some(function (ab) { return ab.tipo === "puerta"; });
